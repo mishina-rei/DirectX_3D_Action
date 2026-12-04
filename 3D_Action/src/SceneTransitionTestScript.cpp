@@ -2,15 +2,21 @@
 #include "Archive.h"
 #include "EngineTime.h"
 #include "SceneManager.h"
+#include "MeshRenderer.h"
+#include "Transform.h"
 
 void SceneTransitionTestScript::OnCreate()
 {
     elapsedTime = 0.0f;
     hasRequestedSceneLoad = false;
+
+    GetComponent<MeshRenderer>().model.get()->PlayAnimation(3);
 }
 
 void SceneTransitionTestScript::Update()
 {
+    GetComponent<MeshRenderer>().model.get()->Update(Time::GetDeltaTime());
+
     if (hasRequestedSceneLoad || targetScene.empty())
     {
         return;

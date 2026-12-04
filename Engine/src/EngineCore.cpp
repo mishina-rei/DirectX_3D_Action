@@ -131,15 +131,22 @@ void EngineCore::MainLoop()
                 // DX12のフレーム制御を組み込む
                 GraphicsCore::Get().BeginFrame();
 
-                // シーン内のすべての描画コマンドを積む
-                SceneManager::GetInstance().Draw();
+
 
 #if WITH_EDITOR
 				EditorUI::Get().BeginUI();
 				EditorUI::Get().RenderUI(SceneManager::GetInstance().GetCurrentScene()->GetWorld());
-#endif
 
+#endif
+                // シーン内のすべての描画コマンドを積む
+                SceneManager::GetInstance().Draw();
+
+#if WITH_EDITOR
+				EditorUI::Get().EndUI();
+
+#endif
                 GraphicsCore::Get().EndFrame();
+
 
                 preExecTime = nowTime;
             }

@@ -1,4 +1,4 @@
-﻿#include "Engine_pch.h"
+#include "Engine_pch.h"
 #include "SceneTest.h"
 #include "Transform.h"
 #include "Camera.h"
@@ -72,8 +72,8 @@ void SceneTest::Init()
     }
 
     const json settings = json::parse(file, nullptr, false);
-    if (!settings.is_object() || !settings.contains("StartupScene") ||
-        !settings["StartupScene"].is_string())
+
+    if (!settings.is_object() || !settings.contains("StartupScene") || !settings["StartupScene"].is_string())
     {
         throw std::runtime_error("Invalid StartupScene in GameSettings.json.");
     }
@@ -86,3 +86,4 @@ void SceneTest::Init()
     }
 #endif
 }
+    

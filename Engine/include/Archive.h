@@ -13,6 +13,7 @@
 #include "Name.h"
 #include "UUID.h"
 #include "Collider.h"
+#include "GraphicsCore.h" 
 
 
 // 他のエンティティを参照するための専用の型
@@ -124,6 +125,7 @@ public:
         }
         ImGui::SameLine();
         if (ImGui::Button("Reload")) {
+			GraphicsCore::Get().FlushCommandQueue(); // コマンドキューをフラッシュしてからロードする
             value.Load(value.path);
         }
         ImGui::PopID();

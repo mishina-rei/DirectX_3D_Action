@@ -262,17 +262,7 @@ void EditorUI::RenderUI(ECS::World* world)
 
 	DrawSceneDialogs(world);    // シーンのダイアログを描画
 
-    // 描画データ生成
-    ImGui::Render();
-
-    auto* commandList = GraphicsCore::Get().GetCommandList();
-    //auto handle = GraphicsCore::Get().GetRtvHandle();
-    //commandList->OMSetRenderTargets(1, &handle, FALSE, nullptr);
-
-    // ImGuiの描画コマンドを積む前に、専用のディスクリプタヒープをセットする
-    ID3D12DescriptorHeap* heaps[] = { GraphicsCore::Get().GetSrvHeapManager().GetHeap()};
-    commandList->SetDescriptorHeaps(1, heaps);
-    ImGui_ImplDX12_RenderDrawData(ImGui::GetDrawData(), commandList);
+    
 }
 
 void EditorUI::Update(ECS::World* world)
@@ -361,6 +351,21 @@ void EditorUI::Update(ECS::World* world)
     case EditorAction::None:
         break;
     }
+}
+
+void EditorUI::EndUI()
+{
+    // 描画データ生成
+    ImGui::Render();
+
+    auto* commandList = GraphicsCore::Get().GetCommandList();
+    //auto handle = GraphicsCore::Get().GetRtvHandle();
+    //commandList->OMSetRenderTargets(1, &handle, FALSE, nullptr);
+
+    // ImGuiの描画コマンドを積む前に、専用のディスクリプタヒープをセットする
+    ID3D12DescriptorHeap* heaps[] = { GraphicsCore::Get().GetSrvHeapManager().GetHeap() };
+    commandList->SetDescriptorHeaps(1, heaps);
+    ImGui_ImplDX12_RenderDrawData(ImGui::GetDrawData(), commandList);
 }
 
 void EditorUI::StartPlay(ECS::World* world)

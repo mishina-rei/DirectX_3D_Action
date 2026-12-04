@@ -26,8 +26,8 @@ public:
 
     void BeginUI();
     void RenderUI(ECS::World* world);
-    void DrawImGui();
     void Update(ECS::World* world);
+	void EndUI();
 
     bool IsPlaying() const
     {
