@@ -6,6 +6,7 @@
 #include <map>
 #include <set>
 #include <tuple>
+#include <vector>
 #include "Archetype.h"
 #include "SparsePool.h"
 #include "IDGenerator.h"
@@ -47,6 +48,9 @@ namespace ECS
 
         World();
 
+		// すべてのエンティティIDを取得
+        std::vector<EntityID> GetEntityIds() const;
+
         // アーキタイプに格納するコンポーネントを登録
         template <typename T>
         void RegisterStructural() {
@@ -58,6 +62,9 @@ namespace ECS
 
         // エンティティを削除
         void DeleteEntity(EntityID id);
+
+        // すべてのエンティティを削除
+        void Clear();
 
         // コンポーネント追加
         template <typename T>

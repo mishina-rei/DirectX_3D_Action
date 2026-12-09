@@ -33,6 +33,9 @@ public:
     // index番目のアニメーションへ滑らかに遷移する
     void CrossFadeAnimation(int index, float transitionDuration = 0.2f);
 
+	// アニメーション名からインデックスを取得する関数
+    int GetAnimationIndexByName(const std::string& name);
+
 private:
 
     std::vector<Mesh> meshes;               // FBX内のすべてのメッシュを保持

@@ -6,68 +6,84 @@
 #include "SpriteRenderer.h"
 #include "CameraSystem.h"
 #include "Input.h"
+#include "Name.h"
+#include "UUID.h"
+#include "Collider.h"
+#include "Rigidbody.h"
+#include "Script.h"
+#include "MoveTestScript.h"
+#include "SceneTransitionTestScript.h"
+#include "ScriptRegistry.h"
+#include "SceneSerializer.h"
+#if WITH_EDITOR
+#include "EditorUI.h"
+#endif
+
+#include <fstream>
+#include <stdexcept>
+
+namespace
+{
+    // 保存形式の登録は共通で行い、インスペクターの登録だけをエディタに限定する
+    template<typename T>
+    void RegisterSceneComponent(Scene& scene, const std::string& name, bool canRemove = true)
+    {
+        scene.RegisterStructural<T>();
+        SceneSerializer::RegisterComponent<T>(name);
+#if WITH_EDITOR
+        EditorUI::Get().RegisterComponent<T>(name, canRemove);
+#endif
+    }
+}
 
 void SceneTest::Init()
 {
-    RegisterStructural<Transform>();
-    RegisterStructural<Camera>();
-    RegisterStructural<MeshRenderer>();
-    RegisterStructural<SpriteRenderer>();
+    ScriptRegistry::Get().Register<MoveTestScript>("MoveTestScript");
+    ScriptRegistry::Get().Register<SceneTransitionTestScript>("SceneTransitionTestScript");
 
-    ShaderManager::Get().LoadShader("VS_Standard", L"src\\Shader\\StandardVS.hlsl", L"main", L"vs_6_0");
-    ShaderManager::Get().LoadShader("PS_Standard", L"src\\Shader\\StandardPS.hlsl", L"main", L"ps_6_0");
+    RegisterSceneComponent<Name>(*this, "Name Component", false);
+    RegisterSceneComponent<Transform>(*this, "Transform", false);
+    RegisterSceneComponent<UUIDComponent>(*this, "UUID", false);
+    RegisterSceneComponent<Camera>(*this, "Camera");
+    RegisterSceneComponent<MeshRenderer>(*this, "MeshRenderer");
+    RegisterSceneComponent<SpriteRenderer>(*this, "SpriteRenderer");
+    RegisterSceneComponent<BoxCollider>(*this, "BoxCollider");
+    RegisterSceneComponent<Rigidbody>(*this, "Rigidbody");
+    RegisterSceneComponent<Script>(*this, "Script");
 
-    // カメラの作成
-    auto camera = CreateEntity();
-    Transform camTrans;
-    camTrans.position = { 0.0f, 3.0f, -6.0f }; // 少し高くて後ろの位置
-    camTrans.rotation = Quaternion::FromRotation(15.0f, 0.0f, 0.0f); // 少し下を見下ろす
+    // エディタとゲーム本編で同じシェーダーを使用する
+#if WITH_EDITOR
+    ShaderManager::Get().LoadShader("VS_Standard", L"src/Shader/StandardVS.hlsl", L"main", L"vs_6_0");
+    ShaderManager::Get().LoadShader("PS_Standard", L"src/Shader/StandardPS.hlsl", L"main", L"ps_6_0");
+#else
+    ShaderManager::Get().LoadShader("VS_Standard", L"Shader/StandardVS.hlsl", L"main", L"vs_6_0");
+    ShaderManager::Get().LoadShader("PS_Standard", L"Shader/StandardPS.hlsl", L"main", L"ps_6_0");
+#endif
 
-    AddComponent(camera, camTrans);
-    AddComponent(camera, Camera{}); // デフォルト設定のカメラ
-    CameraSystem::SetCamera(camera); // メインカメラとして設定
+#if WITH_EDITOR
+    // 配置と設定はシーンファイルから復元する
+    EditorUI::Get().LoadStartupScene(GetWorld());
+#else
+    // ゲームの開始シーンは、最後に編集したシーンとは別に指定する
+    std::ifstream file("GameSettings.json");
+    if (!file)
+    {
+        throw std::runtime_error("Cannot open GameSettings.json.");
+    }
 
-    // 3Dモデルエンティティの作成
-    auto player = CreateEntity();
-    Transform playerTrans;
-    playerTrans.position = { 0.0f, 0.0f, 0.0f }; // 原点
-	playerTrans.rotation = Quaternion::FromRotation(0.0f, 130.0f, 0.0f); // Y軸回転で180度回転（前を向く）
+    const json settings = json::parse(file, nullptr, false);
 
-    MeshRenderer meshRenderer;
+    if (!settings.is_object() || !settings.contains("StartupScene") || !settings["StartupScene"].is_string())
+    {
+        throw std::runtime_error("Invalid StartupScene in GameSettings.json.");
+    }
 
-    //// 2Dスプライト(UI)エンティティの作成
-    auto ui = CreateEntity();
-    Transform uiTrans;
-    uiTrans.position = { 100.0f, 100.0f, 0.0f }; // 画面左上から(100, 100)の位置
-    uiTrans.scale = { 1.0f, 1.0f, 1.0f };
-
-    SpriteRenderer spriteRenderer;
-    spriteRenderer.isUI = true; // UIモードを有効化
-
-
-    auto& gfx = GraphicsCore::Get();
-    auto ictx = gfx.GetCommandContext();
-
-    ictx.BeginFrame(gfx.GetCurrentCommandAllocator());
-    
-    meshRenderer.pModel->CreateFromFile("Assets\\voletir.fbx");
-
-    spriteRenderer.SetTexture("Assets/Texture/T_Voletir_Diffuse.png");
-
-    ictx.EndFrame();
-
-    gfx.FlushCommandQueue();
-
-    meshRenderer.pModel->FreeUploadBuffers();
-	spriteRenderer.pTexture->FreeUploadBuffer();
-
-
-	meshRenderer.material = std::make_shared<Material>("VS_Standard", "PS_Standard");
-
-    AddComponent(player, playerTrans);
-    AddComponent(player, meshRenderer);
-
-
-    AddComponent(ui, uiTrans);
-    AddComponent(ui, spriteRenderer);
+    // 通常のシーン遷移と同じ読み込み処理で復元し、最初の更新から実行する
+    const std::string startupScenePath = settings["StartupScene"].get<std::string>();
+    if (!SceneManager::GetInstance().RequestSceneLoad(startupScenePath))
+    {
+        throw std::runtime_error("Cannot request the game startup scene.");
+    }
+#endif
 }
+    
