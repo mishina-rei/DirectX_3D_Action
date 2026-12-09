@@ -13,6 +13,16 @@
 #include "SceneSerializer.h"
 #include "DescriptorHeapManager.h"
 
+#ifdef WITH_EDITOR
+
+// デバッグログ用のマクロ
+#define DEBUG_LOG(msg) EditorUI::Get().Log(msg);
+
+#else
+
+#define DEBUG_LOG(msg) ((void)0)
+
+#endif
 class EditorUI {
 public:
 
@@ -21,6 +31,7 @@ public:
 		return instance;
 	}
 
+    // エンジンから呼ぶ関数
     void Initialize(HWND hwnd);
     void Shutdown();
 
@@ -97,6 +108,12 @@ public:
 
         componentRegistry.push_back(info);
     }
+    // ここまでエンジンから呼ぶ関数
+    
+	// ログを追加する関数
+	void Log(const std::string& message) {
+		logMessages.push_back(message);
+	}
 
 private:
     enum class EditorState
@@ -187,4 +204,7 @@ private:
     void DrawInspectorWindow(ECS::World* world);
 	void DeleteEditorEntity(ECS::World* world, ECS::EntityID id);   // エディタ上でエンティティを削除する
 
+    std::vector<std::string> logMessages;    // ログのリスト
+
+	void DrawLogWindow();    // ログウィンドウを描画する
 };

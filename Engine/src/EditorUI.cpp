@@ -256,13 +256,13 @@ void EditorUI::RenderUI(ECS::World* world)
     }
 
     ImGui::Text("DEBUG: Current Selected ID = %lld", (long long)selectedEntityID);
+	DrawLogWindow(); // ログウィンドウを描画
+
 
 	DrawHierarchyWindow(world); // エンティティの階層ウィンドウを描画
 	DrawInspectorWindow(world); // 選択中のエンティティのインスペクタウィンドウを描画
 
 	DrawSceneDialogs(world);    // シーンのダイアログを描画
-
-    
 }
 
 void EditorUI::Update(ECS::World* world)
@@ -895,6 +895,15 @@ void EditorUI::DeleteEditorEntity(ECS::World* world, ECS::EntityID id)
     ColliderSystem::Instance().ClearContactHistory();
 
     SceneSerializer::ResolveLinks(world);
+}
+
+void EditorUI::DrawLogWindow()
+{
+	// ログの内容を表示する
+	for (const auto& message : logMessages)
+	{
+		ImGui::Text(message.c_str());
+	}
 }
 
 void EditorUI::RemoveEditorComponent(ECS::World* world, ECS::EntityID id, ECS::ComponentTypeID componentTypeId)

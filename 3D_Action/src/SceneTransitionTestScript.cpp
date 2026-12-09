@@ -4,13 +4,22 @@
 #include "SceneManager.h"
 #include "MeshRenderer.h"
 #include "Transform.h"
+#include "EditorUI.h"
+#include "Input.h"
 
 void SceneTransitionTestScript::OnCreate()
 {
     elapsedTime = 0.0f;
     hasRequestedSceneLoad = false;
 
-    GetComponent<MeshRenderer>().model.get()->PlayAnimation(3);
+	int idleAnimationIndex = GetComponent<MeshRenderer>().model.get()->GetAnimationIndexByName("Idle");
+
+	//GetComponent<Transform>().scale = { 100.0f, 100.0f, 100.0f }; // FBXのスケール安定しない
+
+	DEBUG_LOG("Idle Animation Index: " + std::to_string(idleAnimationIndex));
+
+	if (idleAnimationIndex >= 0)
+        GetComponent<MeshRenderer>().model.get()->PlayAnimation(idleAnimationIndex);
 }
 
 void SceneTransitionTestScript::Update()
@@ -20,6 +29,16 @@ void SceneTransitionTestScript::Update()
     if (hasRequestedSceneLoad || targetScene.empty())
     {
         return;
+    }
+
+    if (IsKeyTrigger(VK_SPACE))
+    {
+        int idleAnimationIndex = GetComponent<MeshRenderer>().model.get()->GetAnimationIndexByName("Dodge_Roll");
+
+        DEBUG_LOG("Idle Animation Index: " + std::to_string(idleAnimationIndex));
+
+        if (idleAnimationIndex >= 0)
+            GetComponent<MeshRenderer>().model.get()->CrossFadeAnimation(idleAnimationIndex);
     }
 
     elapsedTime += Time::GetDeltaTime();

@@ -133,3 +133,13 @@ void Model::CrossFadeAnimation(int index, float transitionDuration) {
         }
     }
 }
+
+int Model::GetAnimationIndexByName(const std::string& name) {
+    auto it = animations.begin();
+    for (; it != animations.end(); ++it) {
+        if (it->name == name) {
+            return std::distance(animations.begin(), it);
+        }
+    }
+    return -1; // 見つからなかった場合は-1を返す
+}
